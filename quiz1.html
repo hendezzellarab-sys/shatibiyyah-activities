@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لعبة القراء – ضعي الاسم في مكانه</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#fff3b0;--bg2:#ffd1e8;--card:#fffdf8;--ink:#2a2147;--line:#6a4fc7;--acc:#16a37f;--red:#e8346a;--chip:#d9ecff;--chipb:#4a9be8;--ok:#b9f3cf;--bad:#ffc9c9;--hl:86%;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a1f4d;--bg2:#4a1f48;--card:#2b2548;--ink:#fff6e0;--line:#b9a6ff;--acc:#4fe0b5;--red:#ff7aa5;--chip:#26456b;--chipb:#6db4ff;--ok:#1c5a40;--bad:#6b2a30;--hl:32%}}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:linear-gradient(135deg,var(--bg1),var(--bg2));background-attachment:fixed;color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;padding:12px;font-size:17px}
+.wrap{max-width:980px;margin:auto}
+h1{font-size:26px;font-weight:900;text-align:center;color:var(--red);margin:6px 0 10px;text-shadow:2px 2px 0 rgba(255,255,255,.5)}
+.card{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;box-shadow:0 4px 0 var(--line)}
+.verses{white-space:pre-wrap;line-height:2;font-size:20px;color:var(--acc);text-align:center;font-weight:700}
+.bank{min-height:54px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.chip{background:var(--chip);border:2px solid var(--chipb);border-radius:22px;padding:5px 15px;cursor:pointer;user-select:none;font-size:17px;font-weight:700;transition:transform .15s}
+.chip:hover{transform:translateY(-2px)}
+.chip.sel{outline:4px solid #ffb703;transform:scale(1.1)}
+.chip.ok{background:var(--ok);border-color:var(--acc)}.chip.bad{background:var(--bad);border-color:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:4px;width:100%;min-width:560px}
+th,td{border:3px solid var(--line);border-radius:12px;padding:6px;text-align:center;vertical-align:middle;font-weight:700}
+th{background:hsl(var(--h,260) 85% var(--hl))}
+td.cell{background:var(--card);height:78px;min-width:110px;cursor:pointer}
+th.rh{background:hsl(var(--h,40) 90% var(--hl))}
+td.grp{background:hsl(var(--h,40) 90% var(--hl));font-size:18px;font-weight:900}
+td.side{background:hsl(var(--h,170) 80% var(--hl))}
+td .in{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+td.hot{background:#fff1a8;color:#222}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+button{font:inherit;font-weight:700;font-size:16px;padding:9px 18px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+textarea,input{font:inherit;width:100%;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+label{display:block;margin:8px 0 3px;font-weight:700;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+#msg{text-align:center;font-weight:900;font-size:20px;min-height:30px}
+.hint{font-size:14px;opacity:.8;text-align:center}
+#recbar{background:#ffb703;color:#222;text-align:center;font-weight:900;border-radius:14px;padding:8px;margin-bottom:10px}
+#vimg{display:block;max-width:100%;margin:8px auto 0;border-radius:12px}
+#keyst{font-weight:700;text-align:center;margin:6px 0}
+[hidden]{display:none!important}
+#start{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg1),var(--bg2));padding:16px}
+#start .sbox{width:100%;max-width:420px;text-align:center}
+.big{display:block;width:100%;margin:14px 0;font-size:26px;padding:20px;border-radius:20px}
+#cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+#fin{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
+#fin .box{background:var(--card);border:4px solid var(--line);border-radius:26px;padding:26px 30px;text-align:center;max-width:92%;box-shadow:0 8px 0 var(--line)}
+#finScore{font-size:34px;font-weight:900;color:var(--acc);margin-bottom:14px}
+#finTxt{font-size:28px;font-weight:900;color:var(--red);margin-bottom:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="start"><div class="sbox"><h1>اختاري المنهج</h1>
+<button class="big p" id="m1">📖 الشاطبية</button>
+<button class="big p" id="m2">📚 الشاطبية والدرة</button></div></div>
+<div id="fin" hidden><div class="box"><div id="finTxt"></div><div id="finScore"></div><div class="btns"><button class="p" id="finOk">تمام</button><button id="finAgain">↺ العبي تاني</button></div></div></div>
+<div class="wrap">
+  <h1 id="title"></h1>
+  <div id="recbar" hidden>🎙 وضع تسجيل الإجابة النموذجية: ضعي كل الأسماء في خاناتها الصحيحة (الاسم ممكن يتحط في أكتر من خانة) ثم اضغطي «حفظ الإجابة»</div>
+  <div class="card" id="vcard"><div class="verses" id="verses"></div><img id="vimg" alt="" hidden></div>
+
+  <div class="card">
+    <div class="hint">اضغطي على اسم القارئ ثم على الخانة (أو اسحبيه إليها). الاسم ممكن يتحط في أكتر من خانة. اضغطي على الاسم داخل الجدول لإزالته.</div>
+    <div class="bank" id="bank"></div>
+  </div>
+
+  <div class="card scroll"><table id="tbl"></table></div>
+
+  <div id="msg"></div>
+  <div class="btns">
+    <button class="p" id="check">✔ تصحيح</button>
+    <button id="reset">↺ إعادة</button>
+    <button class="p" id="recSave" hidden>💾 حفظ الإجابة</button>
+    <button id="recCancel" hidden>إلغاء التسجيل</button>
+    <button id="home">🏠 القائمة</button>
+    <button id="setupBtn">⚙ إعداد المعلمة</button>
+  </div>
+
+  <div class="card" id="setup" hidden>
+    <b>إعداد اللعبة</b>
+    <label>عنوان الباب</label><input id="sTitle">
+    <label>الأبيات (اختياري)</label><textarea id="sVerses" rows="5"></textarea>
+    <label>أو صورة للأبيات</label>
+    <input type="file" id="sImg" accept="image/*">
+    <div class="btns"><button id="delImg">🗑 حذف الصورة</button></div>
+    <div class="grid">
+      <div><label>الأعمدة (كل عمود في سطر)</label><textarea id="sCols" rows="4"></textarea></div>
+      <div><label>الصفوف (كل صف في سطر) – ضعي * في آخر الصف لو عايزاه بخطوط في النص</label><textarea id="sRows" rows="4"></textarea></div>
+      <div><label>عمود اليمين (خانة لكل صفين)</label><textarea id="sGrp" rows="3"></textarea></div>
+      <div><label>عمود الشمال (خانة لكل صف)</label><textarea id="sLeft" rows="3"></textarea></div>
+    </div>
+    <label>أسماء القراء (كل اسم في سطر)</label><textarea id="sNames" rows="6"></textarea>
+    <div class="btns"><button class="p" id="apply">تطبيق</button></div>
+    <div class="hint">تنبيه: «تطبيق» بيمسح الإجابة النموذجية، فسجّليها بعد ما تخلّصي التعديلات.</div>
+    <hr>
+    <b>الإجابة النموذجية</b>
+    <div id="keyst"></div>
+    <div class="btns">
+      <button class="p" id="recStart">🎙 ابدئي تسجيل الإجابة النموذجية</button>
+      <button id="keyClear">مسح الإجابة النموذجية</button>
+    </div>
+    <div class="hint">بعد حفظ الإجابة، أي طالبة تحط اسم في خانة يتصحح لها فوراً: أخضر + كونفيتي لو صح، وأحمر لو غلط.</div>
+  </div>
+</div>
+
+<script>
+var DEF={title:"باب تاء التأنيث",verses:"",
+ cols:["العمود الأول","العمود الثاني"],
+ rows:["الصف الأول","الصف الثاني*","الصف الثالث","الصف الرابع*"],
+ grp:["المجموعة الأولى","المجموعة الثانية"],left:[],
+ names:["نافع","ابن كثير","أبو عمرو","ابن عامر","عاصم","حمزة","الكسائي"],key:[]};
+var cfg=JSON.parse(JSON.stringify(DEF)),P=[],sel=null,rec=false,MODE=1;
+var EXTRA=["أبو جعفر","يعقوب","خلف العاشر"];
+function norm(c){if(!Array.isArray(c.key)){var o=c.key||{};c.key=Object.keys(o).map(function(n){return{n:n,id:o[n]}})}return c}
+function rd(k){try{var s=localStorage.getItem(k);if(s)return norm(JSON.parse(s))}catch(e){}return null}
+function save(){try{localStorage.setItem(MODE===1?"qcfg3":"qcfg4",JSON.stringify(cfg))}catch(e){}}
+function loadMode(m){
+  MODE=m;P=[];sel=null;rec=false;
+  var c1=rd("qcfg3")||norm(JSON.parse(JSON.stringify(DEF)));
+  if(m===1){cfg=c1;return}
+  cfg=rd("qcfg4");
+  if(!cfg){cfg=JSON.parse(JSON.stringify(c1));cfg.seedKey=cfg.key;cfg.key=[];
+    EXTRA.forEach(function(n){if(cfg.names.indexOf(n)<0)cfg.names.push(n)});save()}}
+loadMode(1);
+function $(i){return document.getElementById(i)}
+function lines(t){return t.split("\n").map(function(x){return x.trim()}).filter(Boolean)}
+function hasKey(){return cfg.key.length>0}
+function has(L,n,id){return L.some(function(p){return p.n===n&&p.id===id})}
+function live(){return hasKey()&&!rec}
+
+/* confetti */
+var cv=$("cv"),cx=cv.getContext("2d"),ps=[],run=false;
+var COLS=["#ff4d6d","#ffb703","#06d6a0","#4cc9f0","#9b5de5","#f15bb5","#ffd60a"];
+function burst(x,y,m){
+  cv.width=innerWidth;cv.height=innerHeight;
+  for(var i=0;i<(m||60);i++){var a=Math.random()*Math.PI*2,v=4+Math.random()*7;
+    ps.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,c:COLS[i%COLS.length],w:6+Math.random()*6,h:4+Math.random()*6,r:Math.random()*6,vr:Math.random()*.4-.2,l:70+Math.random()*30})}
+  if(!run){run=true;requestAnimationFrame(tick)}}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  ps=ps.filter(function(p){return p.l>0});
+  ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.vx*=.99;p.r+=p.vr;p.l--;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.min(1,p.l/30);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});
+  if(ps.length)requestAnimationFrame(tick);else{run=false;cx.clearRect(0,0,cv.width,cv.height)}}
+function burstAt(id,m){var el=document.querySelector('[data-id="'+id+'"]');
+  if(!el)return;var r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,m)}
+
+function left(n){var c=cfg.key.filter(function(k){return k.n===n}).length||1;
+  return c-P.filter(function(p){return p.n===n}).length}
+function finish(){
+  var tot=cfg.key.length,ok=P.filter(function(p){return has(cfg.key,p.n,p.id)}).length;
+  $("msg").textContent="";
+  $("finTxt").textContent=(ok===tot&&P.length===tot)?"أحسنتِ! حليتي كله صح 🌟":"حليتي "+ok+" سؤال صح من "+tot+" 👏";
+  $("finScore").textContent="الدرجة: "+ok+" / "+tot;
+  $("fin").hidden=false;
+  if(ok>0){var x=innerWidth/2,y=innerHeight/2;burst(x,y,ok===tot?150:60);if(ok===tot)setTimeout(function(){burst(x,y,120)},350)}}
+function chip(n,id){
+  var d=document.createElement("div");d.className="chip";
+  var lf=(id===undefined&&live())?left(n):1;d.textContent=lf>1?n+" ×"+lf:n;
+  if(id===undefined){
+    d.draggable=true;if(sel===n)d.classList.add("sel");
+    d.ondragstart=function(e){e.dataTransfer.setData("text/plain",n)};
+    d.onclick=function(e){e.stopPropagation();sel=(sel===n)?null:n;render()};
+  }else{
+    if(live())d.classList.add(has(cfg.key,n,id)?"ok":"bad");
+    d.onclick=function(e){e.stopPropagation();
+      P=P.filter(function(p){return !(p.n===n&&p.id===id)});$("msg").textContent="";render()};
+  }
+  return d}
+
+function place(n,id){
+  if(has(P,n,id)){sel=null;render();return}
+  P.push({n:n,id:id});sel=null;render();
+  if(!live()){$("msg").textContent="";return}
+  if(P.length>=cfg.key.length){finish();return}
+  if(has(cfg.key,n,id)){
+    var done=cfg.key.every(function(k){return has(P,k.n,k.id)})&&P.every(function(p){return has(cfg.key,p.n,p.id)});
+    if(done){$("msg").textContent="ما شاء الله! حليتي كله صح 🌟";burstAt(id,120);setTimeout(function(){burstAt(id,120)},350)}
+    else{$("msg").textContent="أحسنتِ! إجابة صحيحة 🎉";burstAt(id)}
+  }else $("msg").textContent="مش دي الخانة الصح، حاولي تاني 🙂"}
+
+function render(){
+  $("title").textContent=cfg.title;
+  $("verses").textContent=cfg.verses;$("verses").hidden=!cfg.verses.trim();
+  var im=$("vimg");if(cfg.img){im.src=cfg.img;im.hidden=false}else{im.removeAttribute("src");im.hidden=true}
+  $("vcard").hidden=!cfg.verses.trim()&&!cfg.img;
+  $("recbar").hidden=!rec;$("recSave").hidden=!rec;$("recCancel").hidden=!rec;$("check").hidden=rec;
+  $("keyst").textContent=hasKey()?"✔ الإجابة النموذجية محفوظة ("+cfg.key.length+" إجابة صحيحة)":"لا توجد إجابة نموذجية محفوظة بعد";
+  var b=$("bank");b.innerHTML="";
+  cfg.names.forEach(function(n){if(!live()||left(n)>0)b.appendChild(chip(n))});
+  if(!b.children.length)b.innerHTML='<span class="hint">تم توزيع كل الأسماء 🎉</span>';
+  var t=$("tbl");t.innerHTML="";
+  var h=t.insertRow();
+  h.appendChild(document.createElement("th"));h.appendChild(document.createElement("th"));
+  cfg.cols.forEach(function(c,ci){var th=document.createElement("th");th.textContent=c;th.style.setProperty("--h",(ci*60+280)%360);h.appendChild(th)});
+  h.appendChild(document.createElement("th"));
+  cfg.rows.forEach(function(r,ri){
+    var tr=t.insertRow();
+    if(ri%2===0){var g=tr.insertCell();g.className="grp";g.rowSpan=Math.min(2,cfg.rows.length-ri);
+      g.textContent=cfg.grp[ri/2]||"";g.style.setProperty("--h",Math.floor(ri/2)%2===0?45:15)}
+    var th=document.createElement("th");th.className="rh";th.textContent=r.replace(/\*$/,"");th.style.setProperty("--h",Math.floor(ri/2)%2===0?45:15);tr.appendChild(th);
+    var split=/\*$/.test(r);
+    (split?cfg.cols:[""]).forEach(function(c,ci){
+      var td=tr.insertCell(),id=split?ri+","+ci:ri+",all";td.className="cell";td.dataset.id=id;
+      if(!split)td.colSpan=cfg.cols.length;
+      var w=document.createElement("div");w.className="in";td.appendChild(w);
+      P.forEach(function(p){if(p.id===id)w.appendChild(chip(p.n,id))});
+      td.onclick=function(){if(sel)place(sel,id)};
+      td.ondragover=function(e){e.preventDefault();td.classList.add("hot")};
+      td.ondragleave=function(){td.classList.remove("hot")};
+      td.ondrop=function(e){e.preventDefault();td.classList.remove("hot");var n=e.dataTransfer.getData("text/plain");if(n)place(n,id)};
+    });
+    var lc=tr.insertCell();lc.className="side";lc.textContent=cfg.left[ri]||"";lc.style.setProperty("--h",(ri*70+100)%360);
+  })}
+
+$("check").onclick=function(){
+  if(!hasKey()){$("msg").textContent="لم تُسجَّل إجابة نموذجية بعد (من إعداد المعلمة).";return}
+  var ok=0;P.forEach(function(p){if(has(cfg.key,p.n,p.id)){ok++;burstAt(p.id,40)}});
+  var wrong=P.length-ok,miss=cfg.key.length-ok;
+  $("msg").textContent=(wrong===0&&miss===0)?"ما شاء الله! كله صح 🌟":"صح: "+ok+" | غلط: "+wrong+" | لسه ناقص: "+miss};
+$("reset").onclick=function(){P=[];sel=null;$("msg").textContent="";render()};
+$("setupBtn").onclick=function(){var s=$("setup");s.hidden=!s.hidden;
+  $("sTitle").value=cfg.title;$("sVerses").value=cfg.verses;
+  $("sCols").value=cfg.cols.join("\n");$("sRows").value=cfg.rows.join("\n");
+  $("sGrp").value=cfg.grp.join("\n");$("sLeft").value=cfg.left.join("\n");$("sNames").value=cfg.names.join("\n")};
+$("apply").onclick=function(){
+  cfg.title=$("sTitle").value.trim()||DEF.title;cfg.verses=$("sVerses").value;
+  cfg.cols=lines($("sCols").value);cfg.rows=lines($("sRows").value);cfg.names=lines($("sNames").value);
+  cfg.grp=lines($("sGrp").value);cfg.left=$("sLeft").value.split("\n").map(function(x){return x.trim()});
+  if(!cfg.cols.length)cfg.cols=["العمود"];if(!cfg.rows.length)cfg.rows=["الصف"];
+  cfg.key=[];P=[];sel=null;rec=false;save();$("msg").textContent="";render()};
+$("recStart").onclick=function(){rec=true;P=(hasKey()?cfg.key:(cfg.seedKey||[])).map(function(p){return{n:p.n,id:p.id}});sel=null;$("setup").hidden=true;$("msg").textContent="";render();scrollTo(0,0)};
+$("recSave").onclick=function(){
+  if(!P.length){$("msg").textContent="ضعي الأسماء في خاناتها الأول 🙂";return}
+  cfg.key=P.map(function(p){return{n:p.n,id:p.id}});save();rec=false;P=[];
+  $("msg").textContent="تم حفظ الإجابة النموذجية ✔ اللعبة جاهزة للطالبات";render()};
+$("recCancel").onclick=function(){rec=false;P=[];$("msg").textContent="";render()};
+$("keyClear").onclick=function(){cfg.key=[];save();P=[];$("msg").textContent="تم مسح الإجابة النموذجية";render()};
+$("sImg").onchange=function(){
+  var f=this.files[0];if(!f)return;var fr=new FileReader();
+  fr.onload=function(){var im=new Image();im.onload=function(){
+    var k=Math.min(1,1400/im.width),c=document.createElement("canvas");
+    c.width=im.width*k;c.height=im.height*k;var g=c.getContext("2d");
+    g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    cfg.img=c.toDataURL("image/jpeg",0.85);save();render()};im.src=fr.result};
+  fr.readAsDataURL(f)};
+$("delImg").onclick=function(){delete cfg.img;$("sImg").value="";save();render()};
+$("finOk").onclick=function(){$("fin").hidden=true};
+$("finAgain").onclick=function(){$("fin").hidden=true;P=[];sel=null;$("msg").textContent="";render()};
+function go(m){loadMode(m);$("start").hidden=true;$("setup").hidden=true;$("fin").hidden=true;$("msg").textContent="";render();scrollTo(0,0)}
+$("m1").onclick=function(){go(1)};
+$("m2").onclick=function(){go(2)};
+$("home").onclick=function(){$("start").hidden=false};
+render();
+</script>
+</body>
+</html>
