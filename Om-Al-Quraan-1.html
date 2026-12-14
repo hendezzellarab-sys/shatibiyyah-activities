@@ -732,7 +732,9 @@ const SL=Q=>[...Q.R.map((_,k)=>['R',k]),...Q.L.map((_,k)=>['L',k])];
 const key=(s,k)=>cur+'-'+qi+'-'+s+k,corr=(Q,s,k)=>Q[s][k],got=(s,k)=>P[key(s,k)]||[];
 const act=Q=>SL(Q).filter(([s,k])=>corr(Q,s,k).length);
 const full=(Q,s,k)=>got(s,k).length>=corr(Q,s,k).length;
-const usedUp=(Q,n)=>{const m=act(Q).filter(([s,k])=>corr(Q,s,k).includes(n));return m.length>0&&m.every(([s,k])=>got(s,k).includes(n))};
+const sideC=(Q,s)=>[...new Set(Q[s].flat())];
+const placedSide=(Q,s,n)=>Q[s].some((_,j)=>got(s,j).includes(n));
+const usedUp=(Q,n)=>{const ss=['R','L'].filter(s=>sideC(Q,s).includes(n));return ss.length>0&&ss.every(s=>placedSide(Q,s,n))};
 function cellH(S,Q,s,k){const c=corr(Q,s,k);
  if(edit)return `<div class="cell ed" data-s="${s}" data-k="${k}">${S.readers.map((n,i)=>`<span class="chip${c.includes(n)?' on':''}" data-act="tog" data-i="${i}" tabindex="0">${e(n)}</span>`).join('')}</div>`;
  const f=c.length&&full(Q,s,k);
@@ -755,7 +757,7 @@ function render(){
   <div class="r"><button data-act="img">🖼️ صورة الآية</button><button data-act="noimg">حذف صورة الآية</button><button data-act="evimg">🖼️ صورة الدليل</button><button data-act="noev">حذف صورة الدليل</button><button data-act="evimg2">🖼️ صورة الدليل الثاني</button><button data-act="noev2">حذف صورة الدليل الثاني</button></div>
   <div class="r"><button data-act="addR">➕ سطر تحت الكلمة اليمين</button><button data-act="delR">➖ سطر</button><button data-act="addL">➕ سطر تحت الكلمة الشمال</button><button data-act="delL">➖ سطر</button></div>
   <div class="r"><button data-act="addq">➕ سؤال جديد</button><button data-act="delq">🗑️ حذف هذا السؤال</button></div>
-  <div class="hint">اكتبي الكلمتين، واضغطي على أسماء القراء داخل كل سطر لتحديد الإجابة الصحيحة (الأخضر = صح). السطر اللي ما فيهوش أخضر ما بيتحسبش.</div>${bar()}</div>`;
+  <div class="hint">اكتبي الكلمتين، واضغطي على أسماء القراء داخل كل سطر لتحديد الإجابة الصحيحة (الأخضر = صح). السطر اللي ما فيهوش أخضر ما بيتحسبش. (في اللعب: ترتيب الأسطر مش مهم، أي قارئ صحيح تحت الكلمة يتقبل في أي سطر فيه مكان.)</div>${bar()}</div>`;
  h+=`<h2 class="pick">${e(S.name)}</h2>`;
  if(S.qs.length>1||edit)h+=`<div class="qnav">${S.qs.map((_,i)=>`<button data-q="${i}" class="${i===qi?'on':''}">سؤال ${i+1}</button>`).join('')}</div>`;
  h+=`<div class="pic">${Q.img?`<img src="${Q.img}" alt="الآية">`:(edit?'<div class="ph">ارفعي صورة الآية من الأزرار بالأعلى</div>':'')}</div>
@@ -783,9 +785,12 @@ const rain=()=>{for(let i=0;i<6;i++)setTimeout(()=>burst(innerWidth*(.12+.15*i),
 /* play */
 function place(s,k,n,el){
  const S=st.stages[cur],Q=S.qs[qi],c=corr(Q,s,k);if(!c.length||!n)return;
- const p=P[key(s,k)]=P[key(s,k)]||[];if(p.includes(n))return;
  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
- if(!c.includes(n)){el.classList.add('shake');toast('جرّبي مرة تانية 💗');setTimeout(()=>el.classList.remove('shake'),450);return}
+ /* الترتيب مش مهم: أي قارئ صحيح لهذه الكلمة يُقبل في أي سطر تحتها فيه مكان */
+ if(!sideC(Q,s).includes(n)){el.classList.add('shake');toast('جرّبي مرة تانية 💗');setTimeout(()=>el.classList.remove('shake'),450);return}
+ if(placedSide(Q,s,n)){toast('القارئ ده اتحط قبل كده تحت هذه الكلمة');return}
+ if(got(s,k).length>=c.length){toast('السطر ده اكتمل، جرّبي سطر تاني');return}
+ const p=P[key(s,k)]=P[key(s,k)]||[];
  const before=act(Q).every(([a,b])=>full(Q,a,b));
  p.push(n);if(usedUp(Q,n))sel=null;burst(x,y,30);if(full(Q,s,k))burst(x,y,50);
  render();
