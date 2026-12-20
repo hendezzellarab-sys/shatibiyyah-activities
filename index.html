@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ألعاب القراءات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#fff3b0;--bg2:#ffd1e8;--card:#fffdf8;--ink:#2a2147;--line:#6a4fc7;--red:#e8346a;--hl:86%}
+@media (prefers-color-scheme:dark){:root{--bg1:#2a1f4d;--bg2:#4a1f48;--card:#2b2548;--ink:#fff6e0;--line:#b9a6ff;--red:#ff7aa5;--hl:32%}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--bg1),var(--bg2));background-attachment:fixed;min-height:100vh;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(30px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:520px;margin:auto}
+h1{font-size:30px;font-weight:900;text-align:center;color:var(--red);margin:10px 0 6px;text-shadow:2px 2px 0 rgba(255,255,255,.5)}
+p.sub{text-align:center;font-weight:700;margin:0 0 18px;opacity:.85}
+a.game{display:block;text-decoration:none;text-align:center;font-size:26px;font-weight:900;padding:20px;margin:14px 0;border-radius:20px;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);color:#222;background:hsl(var(--h) 85% var(--hl));transition:transform .15s}
+a.game:hover,a.game:focus-visible{transform:translateY(-3px)}
+a.game:focus-visible{outline:4px solid #ffb703;outline-offset:3px}
+a.game small{display:block;font-size:15px;font-weight:700;opacity:.75;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ألعاب القراءات</h1>
+  <p class="sub">اختاري اللعبة</p>
+  <a class="game" style="--h:45" href="dal-qad.html">دال قد</a>
+  <a class="game" style="--h:330" href="dhal-Ith.html">ذال إذ</a>
+  <a class="game" style="--h:170" href="hal-wa-bal.html">هل وبل</a>
+  <a class="game" style="--h:260" href="ta2-ta2nith.htm">تاء التأنيث</a>
+</div>
+</body>
+</html>
