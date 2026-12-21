@@ -133,4 +133,14 @@ draw();
 </script>
 
 
+<style id="freeze">
+.wrap{overflow:auto;position:sticky;top:calc(var(--nh,0px) + 8px);max-height:max(260px,calc(100vh - var(--nh,0px) - 16px))}
+.board::before{content:"";grid-column:1/3;grid-row:1;position:sticky;top:0;right:0;z-index:4;background:var(--card);box-shadow:0 0 0 8px var(--card)}
+.board .ex{position:sticky;top:0;z-index:3;box-shadow:0 0 0 8px var(--card)}
+.board .rul,.board .nt{position:sticky;z-index:2;box-shadow:0 0 0 8px var(--card)}
+.board .rul{right:0}
+.board .nt{right:138px;background:var(--card)}
+@media(max-width:600px){.board{grid-template-columns:76px 92px repeat(var(--n),minmax(130px,1fr));min-width:calc(184px + var(--n)*138px)}.board .nt{right:84px;font-size:13px;padding:3px}.board .rul{font-size:14px;padding:3px}}
+</style>
+<script>(function(){var a=document.getElementById('app'),x=0,y=0;a.addEventListener('scroll',function(e){if(e.target.classList.contains('wrap')){x=e.target.scrollLeft;y=e.target.scrollTop}},true);new MutationObserver(function(){var w=a.querySelector('.wrap');var n=a.querySelector(".names");if(n)a.style.setProperty("--nh",n.offsetHeight+"px");if(w){w.scrollLeft=x;w.scrollTop=y}}).observe(a,{childList:true})})()</script>
 </body></html>

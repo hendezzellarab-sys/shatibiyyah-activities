@@ -279,5 +279,17 @@ $("home").onclick=function(){$("start").hidden=false};
 if(TEACH)$("setupBtn").hidden=false;
 render();
 </script>
+<style id="freeze">
+.card.scroll{overflow:auto;max-height:72vh;padding:0}
+#tbl tr:first-child>*{position:sticky;top:4px;z-index:3;box-shadow:0 0 0 4px var(--card)}
+#tbl .grp,#tbl .rh{position:sticky;z-index:2;box-shadow:0 0 0 4px var(--card)}
+#tbl .grp{right:4px;width:90px;min-width:90px;max-width:90px}
+#tbl .rh{right:calc(var(--g,90px) + 8px);max-width:150px}
+#tbl tr:first-child>:nth-child(-n+2){z-index:4;background:var(--card)}
+#tbl tr:first-child>:first-child{right:4px}
+#tbl tr:first-child>:nth-child(2){right:calc(var(--g,90px) + 8px)}
+@media(max-width:560px){#tbl .grp{width:62px;min-width:62px;max-width:62px;font-size:14px;padding:3px}#tbl .rh{max-width:90px;font-size:13px;padding:3px}}
+</style>
+<script>(function(){var t=document.getElementById('tbl');function f(){var g=t.querySelector('.grp');if(g&&g.offsetWidth)t.style.setProperty('--g',g.offsetWidth+'px')}new ResizeObserver(f).observe(t);f()})()</script>
 </body>
 </html>
