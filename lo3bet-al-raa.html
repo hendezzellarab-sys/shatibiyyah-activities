@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لعبة الراء: ترقيق وتفخيم</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdf8f3;--ink:#4a3f55;--mint:#cfeee0;--mintd:#5fae92;--rose:#fadadd;--rosed:#d9778a;--lav:#e6dcf7;--lavd:#8e74c4;--sun:#fff1c2;--card:#fffdfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;padding-bottom:70px}
+header{background:linear-gradient(135deg,var(--lav),var(--rose));padding:18px 14px 12px;text-align:center}
+h1{margin:0 0 10px;font-family:'Amiri',serif;font-size:28px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tab{border:2px solid #fff;background:#ffffffaa;border-radius:20px;padding:6px 16px;font:700 15px Cairo;color:var(--ink);cursor:pointer}
+.tab.on{background:var(--lavd);color:#fff;border-color:var(--lavd)}
+.score{margin-top:8px;font-weight:700}
+.bank{position:sticky;top:0;z-index:5;background:var(--sun);padding:10px;border-bottom:3px dashed #f0d77a}
+.bank small{display:block;text-align:center;margin-bottom:6px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{border:2px solid var(--lavd);background:#fff;border-radius:14px;padding:3px 12px;font:700 19px Amiri,serif;color:var(--ink);cursor:pointer}
+.chip.sel{background:var(--lavd);color:#fff;transform:scale(1.07)}
+main{max-width:680px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:2px solid var(--lav);border-radius:20px;padding:14px;margin-bottom:14px}
+.card.ok{border-color:var(--mintd);background:#f3fcf8}
+.ref{display:inline-block;background:var(--rose);color:var(--rosed);border-radius:12px;padding:1px 12px;font-weight:800;font-size:14px}
+.verse{font:700 22px/1.9 Amiri,serif;color:#8c2f3f;margin:6px 0 10px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.row b{min-width:58px}
+.hk{border:2px solid var(--mintd);background:#fff;border-radius:12px;padding:5px 14px;font:700 16px Cairo;color:var(--ink);cursor:pointer}
+.hk.on{background:var(--mintd);color:#fff}
+.slot{flex:1;min-width:150px;border:2px dashed var(--lavd);border-radius:12px;padding:6px 10px;text-align:center;font:700 14px Cairo;color:#9a8fb0;cursor:pointer}
+.slot.f{font:700 21px Amiri,serif;color:var(--ink);border-style:solid;background:var(--lav)}
+.act{display:flex;align-items:center;gap:10px;margin-top:6px}
+.chk{background:var(--rosed);color:#fff;border:0;border-radius:14px;padding:7px 18px;font:700 15px Cairo;cursor:pointer}
+.msg{font-weight:700;font-size:14px}.msg.g{color:var(--mintd)}.msg.b{color:var(--rosed)}.msg.w{color:#b08a1e}
+.soon{color:#a89cb8;font-weight:700}
+.done{background:var(--mint);border-radius:20px;padding:16px;text-align:center;font:800 20px Cairo;margin-bottom:14px}
+.foot{position:fixed;bottom:0;inset-inline:0;background:#fffc;padding:8px;text-align:center;backdrop-filter:blur(6px)}
+.foot button,.tbar button{border:2px solid var(--lavd);background:#fff;border-radius:14px;padding:6px 14px;font:700 14px Cairo;color:var(--lavd);cursor:pointer;margin:2px}
+.tbar{background:#fff;border:2px dashed var(--rosed);border-radius:16px;padding:12px;margin-bottom:14px}
+.ta,.ti{width:100%;border:2px solid var(--lav);border-radius:10px;padding:6px;font:700 18px Amiri,serif;margin:4px 0}
+.ta{min-height:64px}.ti{font-size:15px;font-family:Cairo}
+.slot.f{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.slot.act{border-style:solid;border-width:3px;background:var(--sun)}
+.w2{background:#fff;border-radius:10px;padding:0 10px;border:1px solid var(--lavd)}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:99}
+button:focus-visible{outline:3px solid var(--lavd);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="cv"></canvas>
+<script>
+const DEF=[{"title":"المرحلة ١","bank":["عِمْرَانَ","الْفِرَارُ","بُشْرَاكُمْ","ضَيْر (وقفًا)","فِرْقٍ","ضِرَارًا","بِرَازِقِينَ","حَيْرَانَ","بِشَرَرٍ","وِزْرًا","إِسْرَائِيلَ","إِرَمَ","إِسْرَارًا","وِزْرَكَ","ارْكَعُوا","أَنْصَارِ"],"qs":[{"ref":"345","verse":"وَفَخِّمْهَا فِي الأَعْجَمِيِّ وَفِي إِرَمْ ... ... ...","hukm":"تفخيم","ex":["عِمْرَانَ","إِسْرَائِيلَ","إِرَمَ"]},{"ref":"345","verse":"... وَتَكْرِيرَهَا حَتَّى يُرَى مُتَعَدِّلَا","hukm":"تفخيم","ex":["الْفِرَارُ","ضِرَارًا","إِسْرَارًا"]},{"ref":"346","verse":"وَتَفْخِيمُهُ ذِكْرًا وَسِتْرًا وَبَابُهُ ... لَدَى جِلَّةِ الأَصْحَابِ أَعْمَرُ أَرْحُلَا","hukm":"خلف","ex":["وِزْرًا"]},{"ref":"347","verse":"وَفِي شَرَرٍ عَنْهُ يُرَقَّقُ كُلُّهُمْ ... ... ...","hukm":"ترقيق","ex":["بِشَرَرٍ"]},{"ref":"347","verse":".. وَحَيْرَانَ بِالتَّفْخِيمِ بَعْضٌ تَقَبَّلَا","hukm":"خلف","ex":["حَيْرَانَ"]},{"ref":"352","verse":"وَمَا بَعْدَ كَسْرٍ عَارِضٍ أَوْ مُفْصَلٍ فَفَخِّمْ ... ... ...","hukm":"تفخيم","ex":["ارْكَعُوا"]},{"ref":"352 / 356","verse":"وَلَكِنَّهَا فِي وَقْفِهِمْ مَعَ غَيْرِهَا .. تُرَقَّقُ بَعْدَ الْكَسْرِ أَوْ مَا تَمِيلَا / أَوِ الْيَاءُ تَأْتِي بِالسُّكُونِ ...","hukm":"ترقيق","ex":["ضَيْر (وقفًا)","أَنْصَارِ"]}]},{"title":"المرحلة ٢","bank":["إِخْرَاجٍ","الذِّكْرَ صَفْحًا","وَالإِشْرَاقِ","نَاضِرَةٌ","فِرْقٍ","ضِرَارًا","فِرْقَةٍ","قِرْطَاسٍ","مِصْرًا","صِرَاطٍ","فَطَرْتَ","صِهْرًا","ضَيْرَ","صِرّ","مِرَّةٍ","فَسَنُيَسِّرُهُ"],"qs":[{"ref":"343","verse":"وَرَقِّقْ وَرْشٌ كُلَّ رَاءٍ وَقَبْلَهَا مُسَكَّنَةً يَاءٌ أَوِ الْكَسْرِ مُوصَلَا","hukm":"ترقيق","ex":["نَاضِرَةٌ","ضَيْرَ","مِرَّةٍ","صِرّ","فَسَنُيَسِّرُهُ"]},{"ref":"344","verse":"وَلَمْ يَرَ فَصْلًا سَاكِنًا بَعْدَ كَسْرَةٍ ... ... ...","hukm":"","ex":["الذِّكْرَ صَفْحًا"]},{"ref":"344","verse":"... ... سِوَى حَرْفِ الاِسْتِعْلَا ...","hukm":"","ex":["مِصْرًا"]},{"ref":"344","verse":"... ... سِوَى الْخَا فَكَمِّلَا","hukm":"ترقيق","ex":["إِخْرَاجٍ"]},{"ref":"350","verse":"وَمَا حَرْفُ الاِسْتِعْلَاءِ بَعْدُ فَرَاؤُهُ لِكُلِّهِمُ التَّفْخِيمُ فِيهَا تَذَلَّلَا","hukm":"تفخيم","ex":["فِرْقَةٍ","قِرْطَاسٍ","صِرَاطٍ","وَالإِشْرَاقِ"]},{"ref":"345","verse":"... وَخُلْفُهُمْ بِفِرْقٍ جَرَى بَيْنَ الْمَشَايِخِ سَلْسَلَا","hukm":"خلف","ex":["فِرْقٍ"]}]}];
+const PIN='7351'; // الرقم السري لوضع المعلمة: غيّريه من هنا
+function toggleEdit(){
+ if(!edit){const p=prompt('اكتبي الرقم السري لوضع المعلمة:');if(p===null)return;
+  const n=p.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  if(n!==PIN){alert('الرقم السري غير صحيح');return}}
+ edit=!edit;sel=null;act=null;showCode=false;render()}
+const KEY='qiraat-ra-v2';
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||DEF,cur=0,edit=false,sel=null,act=null,ans={};
+const $=id=>document.getElementById(id);
+function go(i){cur=i;sel=null;act=null;render();scrollTo(0,0)}
+function pick(j){if(act!==null){const a=A(act);if(!a.d){a.m='';const w=S[cur].bank[j],k=a.e.indexOf(w);k<0?a.e.push(w):a.e.splice(k,1)}}else sel=sel===j?null:j;render()}
+function setH(i,x){const a=A(i);if(a.d)return;a.h=x;render()}
+function A(i){const k=cur+'-'+i;return ans[k]||(ans[k]={h:null,e:[],d:0,m:'',c:''})}
+function place(i){const a=A(i);if(a.d)return;if(sel!==null){const w=S[cur].bank[sel];if(!a.e.includes(w))a.e.push(w);a.m='';sel=null;act=i}else act=(act===i)?null:i;render()}
+function rem(i,k){const a=A(i);if(a.d)return;a.e.splice(k,1);a.m='';render()}
+function check(i,ev){
+ const q=S[cur].qs[i],a=A(i);if(a.d)return;
+ if(!a.h||(q.ex.length&&!a.e.length)){a.m='أكملي الحكم والمثال أولًا 🌼';a.c='w'}
+ else{
+  const hk=a.h===q.hukm,ex=!q.ex.length||a.e.every(w=>q.ex.includes(w));
+  if(hk&&ex){const r=q.ex.length-a.e.length;a.c='g';burst(ev.clientX,ev.clientY,r>0?40:80);
+   if(r>0)a.m='أحسنتِ! باقي لك '+cnt(r)+' 🌟 ضيفي كلمات وأكّدي تاني';
+   else{a.d=1;a.m='أحسنتِ! جبتِ كل الإجابات 🎉'}}
+  else{a.m=(!hk&&!ex)?'الحكم والمثال يحتاجان مراجعة 🔁':!hk?'الحكم غير صحيح، حاولي مرة أخرى 🔁':'المثال غير مناسب، جرّبي كلمة أخرى 🔁';a.c='b'}
+ }
+ render();
+ if(allDone()&&a.d)setTimeout(()=>{burst(innerWidth/2,innerHeight/3,220)},200);
+}
+function cnt(n){return n===1?'إجابة واحدة':n===2?'إجابتين':n<=10?n+' إجابات':n+' إجابة'}
+function used(){return st_used()}
+function st_used(){const r=[];S[cur].qs.forEach((q,i)=>r.push(...A(i).e));return r}
+function gradable(){return S[cur].qs.map((q,i)=>q.hukm?i:-1).filter(i=>i>=0)}
+function allDone(){const g=gradable();return g.length>0&&g.every(i=>A(i).d)}
+function card(q,i){
+ const a=A(i);
+ return `<div class="card ${a.d?'ok':''}"><span class="ref">${q.ref}</span><div class="verse">${q.verse}</div>`+
+ (q.hukm?`<div class="row"><b>الحكم</b>${['ترقيق','تفخيم','خلف'].map(x=>`<button class="hk ${a.h===x?'on':''}" onclick="setH(${i},'${x}')">${x}</button>`).join('')}</div>
+ <div class="row"><b>مثال</b><div class="slot ${a.e.length?'f':''} ${act===i?'act':''}" onclick="place(${i})">${a.e.length?a.e.map((w,k)=>`<span class="w2" onclick="event.stopPropagation();rem(${i},${k})">${w}</span>`).join(''):(act===i?'اضغطي على الكلمات من الشريط لإضافتها 👆':'اضغطي هنا ثم اختاري الكلمات من الشريط')}</div></div>
+ <div class="act"><button class="chk" onclick="check(${i},event)">تأكدي ✓</button><span class="msg ${a.c}">${a.m}</span></div>`
+ :`<div class="soon">⏳ هذا السؤال قيد الإعداد</div>`)+`</div>`}
+function ecard(q,i){
+ const st=S[cur];
+ return `<div class="card"><b>سؤال ${i+1}</b>
+ <input class="ti" value="${q.ref}" placeholder="رقم البيت" oninput="S[cur].qs[${i}].ref=this.value;save()">
+ <textarea class="ta" oninput="S[cur].qs[${i}].verse=this.value;save()">${q.verse}</textarea>
+ <div class="row"><b>الحكم الصحيح</b>${['ترقيق','تفخيم','خلف',''].map(x=>`<button class="hk ${q.hukm===x?'on':''}" onclick="S[cur].qs[${i}].hukm='${x}';save();render()">${x||'قيد الإعداد'}</button>`).join('')}</div>
+ <div class="row"><b>الأمثلة المقبولة</b><div class="chips">${st.bank.map((w,j)=>`<button class="chip ${q.ex.includes(w)?'sel':''}" onclick="tog(${i},${j})">${w}</button>`).join('')}</div></div></div>`}
+function tog(i,j){const q=S[cur].qs[i],w=S[cur].bank[j],k=q.ex.indexOf(w);k<0?q.ex.push(w):q.ex.splice(k,1);save();render()}
+function setBank(v){const b=v.split('\n').map(s=>s.trim()).filter(Boolean),o=S[cur].bank;S[cur].bank=b;S[cur].qs.forEach(q=>q.ex=q.ex.map(w=>b.length===o.length?b[o.indexOf(w)]:w).filter(w=>b.includes(w)));save();render()}
+let showCode=false;
+function copyCode(){showCode=!showCode;render();if(showCode)setTimeout(()=>{const t=$('code');if(t){t.scrollIntoView({block:'center'});t.focus();t.select()}},60)}
+function doCopy(){const t=$('code');t.focus();t.select();t.setSelectionRange(0,9999999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(ok)alert('تم النسخ ✅ الصقيه في الرسالة');else if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>alert('تم النسخ ✅'),()=>alert('اضغطي مطولًا على الكود واختاري نسخ'));else alert('اضغطي مطولًا على الكود واختاري نسخ')}
+function dl(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='answers-qiraat.json';document.body.appendChild(a);a.click();a.remove()}
+function pasteCode(){const t=prompt('الصقي الكود هنا:');if(!t)return;try{S=JSON.parse(t);save();cur=0;ans={};render()}catch(e){alert('الكود غير صحيح')}}
+function render(){
+ const st=S[cur],g=gradable(),n=g.filter(i=>A(i).d).length;
+ let h=`<header><h1>🌸 الراء بين الترقيق والتفخيم 🌸</h1><div class="tabs">${S.map((s,i)=>`<button class="tab ${i===cur?'on':''}" onclick="go(${i})">${s.title}</button>`).join('')}</div><div class="score">${edit?'وضع المعلمة ✏️':`أجبتِ ${n} من ${g.length} ⭐`}</div></header>`;
+ if(!edit)h+=`<div class="bank"><small>اضغطي على خانة «مثال» في السؤال، وبعدها اختاري من الشريط كلمة أو أكتر (اضغطي على الكلمة تاني لإلغائها)</small><div class="chips">${st.bank.map((w,j)=>used().includes(w)?'':`<button class="chip ${sel===j?'sel':''}" onclick="pick(${j})">${w}</button>`).join('')}</div></div>`;
+ h+='<main>';
+ if(edit)h+=`<div class="tbar"><b>كلمات المرحلة (كلمة في كل سطر)</b><textarea class="ta" onchange="setBank(this.value)">${st.bank.join('\n')}</textarea><button onclick="copyCode()">📋 ${showCode?'إخفاء الكود':'إظهار كود البيانات'}</button><button onclick="pasteCode()">📥 لصق كود</button>${showCode?`<textarea id="code" class="ta" readonly style="direction:ltr;font:12px monospace;min-height:120px">${JSON.stringify(S).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><button onclick="doCopy()">✂ نسخ الكل</button><button onclick="dl()">⬇ تنزيل كملف</button>`:''}</div>`;
+ if(!edit&&allDone())h+=`<div class="done">🎉 أحسنتِ يا بطلة! خلّصتِ ${st.title} 🎉</div>`;
+ h+=st.qs.map((q,i)=>edit?ecard(q,i):card(q,i)).join('')+'</main>';
+ h+=`<div class="foot"><button onclick="toggleEdit()">${edit?'✔ خروج من وضع المعلمة':'✏️ وضع المعلمة'}</button>${edit?'':'<button onclick="ans={};sel=null;act=null;render()">🔄 إعادة المرحلة</button>'}</div>`;
+ $('app').innerHTML=h;
+}
+const cv=$('cv'),cx=cv.getContext('2d');let P=[],run=false;
+function fit(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',fit);fit();
+function burst(x,y,n){
+ const col=['#fadadd','#cfeee0','#e6dcf7','#fff1c2','#d9778a','#8e74c4','#5fae92'];
+ for(let i=0;i<n;i++)P.push({x,y,vx:(Math.random()-.5)*12,vy:-Math.random()*11-2,s:5+Math.random()*6,c:col[i%col.length],r:Math.random()*6});
+ if(!run){run=true;tick()}
+}
+function tick(){
+ cx.clearRect(0,0,cv.width,cv.height);
+ P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore()});
+ P=P.filter(p=>p.y<cv.height+20);
+ if(P.length)requestAnimationFrame(tick);else{run=false;cx.clearRect(0,0,cv.width,cv.height)}
+}
+render();
+</script>
+</body>
+</html>

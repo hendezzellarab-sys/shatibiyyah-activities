@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لعبة اللامات عند ورش</title>
+<meta name="claude:search" content="لعبة تفاعلية بالعربية لطالبات علم القراءات عن اللامات (التغليظ والترقيق) لورش من متن الشاطبية. تسحب الطالبة أو تنقر على البطاقات لتصنفها في الخانة الصحيحة عبر ثلاث مراحل، مع تصحيح فوري ونجوم ودرجة. تصميمها سماوي هادئ يشبه بطاقات الورشة الورقية. تشبه ألعاب مطابقة البطاقات وتصنيف الكلمات التعليمية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#e4f2fc;--sky2:#c9e6f8;--blue:#1f6fd1;--ink:#14233a;--ok:#1d8a4f;--okbg:#e3f6ea;--bad:#c23a3a;--badbg:#fde8e8;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,sans-serif;color:var(--ink);min-height:100vh;
+background:radial-gradient(ellipse 380px 120px at 15% 12%,#fff 0,#fff0 70%),radial-gradient(ellipse 460px 140px at 85% 28%,#fff 0,#fff0 70%),radial-gradient(ellipse 420px 130px at 30% 80%,#fff9 0,#fff0 70%),linear-gradient(#cfe8fa,#eaf5fd)}
+.qf{font-family:'Amiri Quran',serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:980px;margin:0 auto;padding:14px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dots{display:flex;gap:8px}
+.dot{width:34px;height:10px;border-radius:6px;background:#fff9;border:1px solid #9cc7ea}
+.dot.on{background:var(--blue);border-color:var(--blue)}
+.dot.done{background:var(--ok);border-color:var(--ok)}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.95rem;box-shadow:0 1px 3px #0001}
+.panel{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px #1f6fd122}
+.hero{text-align:center;padding:30px 18px}
+.hero h1{margin:0 0 6px;font-size:2rem;color:var(--blue)}
+.hero p{margin:6px 0;font-size:1.05rem;line-height:1.8}
+.hero input{font:inherit;padding:10px 14px;border:2px solid #9cc7ea;border-radius:12px;width:min(320px,90%);text-align:center;margin:10px 0}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;background:var(--blue);color:#fff;border:0;border-radius:14px;padding:11px 26px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.verse{text-align:center;font-size:1.55rem;line-height:2.1;padding:14px 12px;margin-bottom:12px}
+.verse small{display:block;font-family:Tajawal;font-size:.9rem;color:#52708f}
+.hint{margin:0 0 10px;text-align:center;color:#3c5a7a;font-size:.98rem}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+.slot{background:#f4faff;border:2.5px dashed #86b9e3;border-radius:16px;padding:12px;min-height:150px;cursor:pointer;transition:.15s}
+.slot.hot{background:#dcefff;border-color:var(--blue)}
+.slot h3{margin:0;font-size:1.15rem;color:var(--blue)}
+.slot .sub{font-size:.88rem;color:#52708f;margin:2px 0 8px}
+.placed{display:flex;flex-direction:column;gap:6px}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:70px;padding:12px;background:#ffffffaa;border-radius:16px}
+.card{font-family:'Amiri Quran',serif;font-size:1.35rem;background:#fff;border:2px solid #cfe1f1;border-radius:12px;padding:8px 16px 8px 14px;cursor:grab;display:inline-flex;align-items:center;gap:9px;box-shadow:0 2px 4px #0002;color:var(--ink)}
+.card::before{content:"";width:13px;height:13px;background:var(--blue);transform:rotate(45deg);border-radius:2px;flex:none}
+.card.sel{border-color:var(--blue);background:#eaf4ff;box-shadow:0 0 0 3px #1f6fd155}
+.card.shake{animation:shake .4s;border-color:var(--bad);background:var(--badbg)}
+.card.ok{cursor:default;border-color:var(--ok);background:var(--okbg);box-shadow:none;width:100%}
+@keyframes shake{25%{transform:translateX(7px)}50%{transform:translateX(-7px)}75%{transform:translateX(5px)}}
+.fb{margin:14px 0 0;min-height:56px;border-radius:14px;padding:12px 14px;font-size:1.02rem;line-height:1.7;display:none}
+.fb.ok{display:block;background:var(--okbg);border:1.5px solid var(--ok)}
+.fb.bad{display:block;background:var(--badbg);border:1.5px solid var(--bad)}
+.stars{font-size:2.2rem;letter-spacing:4px;color:#f2b01e}
+.res{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid #e3eef8;text-align:right}
+.center{text-align:center}
+.next{margin-top:14px}
+.fab{position:fixed;bottom:14px;left:14px;z-index:5;font:inherit;font-weight:700;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:999px;padding:8px 16px;cursor:pointer;box-shadow:0 2px 8px #0002}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.ed{background:#f4faff;border:1.5px solid #bcdcf3;border-radius:14px;padding:12px;margin:12px 0}
+.ed h3{margin:0 0 8px;color:var(--blue)}
+.ed label{display:block;font-size:.9rem;color:#3c5a7a;margin:6px 0 2px}
+.ed input,.ed textarea,.ed select{font:inherit;width:100%;padding:7px 10px;border:1.5px solid #9cc7ea;border-radius:10px;background:#fff;color:var(--ink)}
+.ed textarea{font-family:'Amiri Quran',serif;font-size:1.2rem;min-height:70px}
+.crow{display:grid;grid-template-columns:1.2fr 1fr 1.6fr auto;gap:6px;margin:6px 0;align-items:center}
+.crow input.q{font-family:'Amiri Quran',serif;font-size:1.15rem}
+.srow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}
+.xbtn{border:0;background:#fde8e8;color:var(--bad);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:640px){.crow{grid-template-columns:1fr 1fr}.crow input:nth-child(3){grid-column:1/3}}
+</style>
+<div id="app"></div>
+<canvas id="cf"></canvas>
+<button class="fab" id="editBtn">✏️ تعديل</button>
+<script>
+// ===== بيانات اللعبة: يمكن تعديل الإجابات من هنا =====
+// كل مرحلة: بيت الشاطبية، الخانات (slots)، والبطاقات (cards) ولكل بطاقة الخانة الصحيحة ans وسبب قصير why
+const LEVELS=[
+{
+  num:"٣٥٩", title:"المرحلة الأولى: شروط تغليظ اللام",
+  verse:"وَغَلَّظَ وَرْشٌ فَتْحَ لَامٍ لِصَادِهَا ... أَوِ الطَّاءِ أَوْ لِلظَّاءِ قَبْلُ تَنَزَّلَا",
+  hint:"صنّفي كل كلمة: هل تحققت فيها شروط تغليظ اللام عند ورش أم لا؟",
+  slots:[
+    {id:"yes",t:"تنطبق عليها الشروط",s:"تُغلَّظ اللام"},
+    {id:"no",t:"لم تنطبق عليها الشروط",s:"تبقى اللام مرقّقة"}],
+  cards:[
+    {id:"a1",x:"إِصْلَاحٌ",ans:"yes",why:"اللام مفتوحة وقبلها صاد ساكنة، فتحقق الشرط فتُغلَّظ."},
+    {id:"a2",x:"فَاطَّلَعَ",ans:"yes",why:"اللام مفتوحة وقبلها طاء مفتوحة، فتُغلَّظ."},
+    {id:"a3",x:"وَلَا يُظْلَمُونَ فَتِيلًا",ans:"yes",why:"اللام مفتوحة وقبلها ظاء ساكنة، فتُغلَّظ."},
+    {id:"a4",x:"فَظَلَّتْ",ans:"yes",why:"اللام مفتوحة وقبلها ظاء مفتوحة، فتُغلَّظ."},
+    {id:"a5",x:"فُصِّلَتْ",ans:"no",why:"الصاد هنا مكسورة، والشرط أن تكون مفتوحة أو ساكنة، فلم يتحقق الشرط."},
+    {id:"a6",x:"الظُّلَّةِ",ans:"no",why:"الظاء مضمومة، فلم يتحقق الشرط."},
+    {id:"a7",x:"وَلْيَتَلَطَّفْ",ans:"no",why:"اللام جاءت قبل الطاء لا بعدها، فلم يتحقق الشرط."}]
+},
+{
+  num:"٣٦١", title:"المرحلة الثانية: الخلاف والوقف",
+  verse:"وَفِي طَالَ خُلْفٌ مَعَ فِصَالًا وَعِنْدَمَا ... يُسَكَّنُ وَقْفًا وَالْمُفَخَّمُ فُصِّلَا",
+  hint:"أين تضعين كل كلمة؟ انتبهي إلى الألف الفاصلة وإلى حالة الوقف.",
+  slots:[
+    {id:"khilaf",t:"التغليظ (بخلف)",s:"فيها وجهان"},
+    {id:"waqf",t:"التغليظ وقفًا",s:"اللام تسكن عند الوقف"},
+    {id:"none",t:"لا تغليظ",s:"ترقيق"}],
+  cards:[
+    {id:"b1",x:"فَطَالَ",ans:"khilaf",why:"وردت في البيت: «وفي طال خلف»، أي فيها خلاف في التغليظ."},
+    {id:"b2",x:"فِصَالًا",ans:"khilaf",why:"وردت في البيت: «مع فصالا»، أي فيها خلاف في التغليظ."},
+    {id:"b3",x:"ظَلَّ (وقفًا)",ans:"waqf",why:"اللام تسكن عند الوقف فتُغلَّظ."},
+    {id:"b4",x:"يُوصَلَ (وقفًا)",ans:"waqf",why:"اللام تسكن عند الوقف فتُغلَّظ."},
+    {id:"b5",x:"وَبَطَلَ (وقفًا)",ans:"waqf",why:"اللام تسكن عند الوقف فتُغلَّظ."},
+    {id:"b6",x:"يَصَّالَحَا",ans:"none",why:"فصلت الألف بين الصاد واللام، والاستثناء ورد في «طال» و«فصالا» فقط، فلا تغليظ هنا."}]
+},
+{
+  num:"٣٦٢ (الشطر الأول)", title:"المرحلة الثالثة: ذوات الياء",
+  verse:"وَحُكْمُ ذَوَاتِ الْيَاءِ مِنْهَا كُلُّهَا ...",
+  hint:"اللام في ذوات الياء: ما حكمها وصلًا؟ وما حكمها وقفًا؟",
+  slots:[
+    {id:"full",t:"التغليظ",s:"من غير خلاف"},
+    {id:"khilaf",t:"التغليظ (بخلف)",s:"فيها وجهان"}],
+  cards:[
+    {id:"c1",x:"يَصْلَى النَّارَ (وَصْلًا)",ans:"full",why:"وصلًا تبقى اللام على التغليظ."},
+    {id:"c2",x:"يَصْلَى النَّارَ (وَقْفًا)",ans:"khilaf",why:"وقفًا يدخلها الخلاف: التغليظ بخلف."},
+    {id:"c3",x:"مُصَلًّى (وَقْفًا)",ans:"khilaf",why:"وقفًا يدخلها الخلاف: التغليظ بخلف."}]
+},
+{
+  num:"٣٦٢ (الشطر الثاني)", title:"المرحلة الرابعة: رؤوس الآي",
+  verse:"... وَعِنْدَ رُؤُوسِ الْآيِ تَرْقِيقُهَا اعْتَلَا",
+  hint:"أي هذه الكلمات جاءت عند رأس آية فتُرقَّق، وأيها ليست رأس آية فيبقى حكمها السابق؟",
+  slots:[
+    {id:"thin",t:"ترقيق",s:"الكلمة رأس آية"},
+    {id:"prev",t:"حكمها السابق",s:"ليست رأس آية"}],
+  cards:[
+    {id:"d1",x:"فَلَا صَدَّقَ وَلَا صَلَّى (القيامة ٣١)",ans:"thin",why:"«صلى» هنا رأس آية، وعند رؤوس الآي تُرقَّق."},
+    {id:"d2",x:"يَصْلَى النَّارَ (وَصْلًا)",ans:"prev",why:"«يصلى» في وسط الآية وليست رأس آية، فيبقى حكمها السابق."},
+    {id:"d3",x:"مُصَلًّى (وَقْفًا)",ans:"prev",why:"«مصلى» في وسط الآية وليست رأس آية، فيبقى حكمها السابق."}]
+}];
+
+const DEFAULT=JSON.stringify(LEVELS);
+const LSK="lam_levels_v2";
+try{const sv=JSON.parse(localStorage.getItem(LSK)||"null");if(Array.isArray(sv)&&sv.length&&sv.every(l=>l.slots&&l.cards&&l.cards.length)){LEVELS.length=0;sv.forEach(l=>LEVELS.push(l))}}catch(e){}
+// ===== حالة اللعبة =====
+let S={name:"",lvl:-1,placed:{},wrong:LEVELS.map(()=>0),order:{}};
+let editing=false;
+let sel=null,fb=null,ac=null;
+const $=s=>document.querySelector(s),app=$("#app");
+function beep(f,d,tp){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=tp||"sine";o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const good=()=>{beep(660,.12);setTimeout(()=>beep(880,.15),110)},badS=()=>beep(200,.25,"square");
+function snap(){try{window.claude?.hot?.snapshot(()=>JSON.parse(JSON.stringify(S)))}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function stars(w){return w===0?3:w<=2?2:1}
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+const done=l=>LEVELS[l].cards.every(c=>S.placed[c.id]);
+
+function header(){
+  const dots=LEVELS.map((_,i)=>`<span class="dot ${i===S.lvl?'on':''} ${i<S.lvl||(i===S.lvl&&done(i))?'done':''}"></span>`).join("");
+  const w=S.wrong.reduce((a,b)=>a+b,0);
+  return `<div class="top"><div class="dots">${dots}</div><div class="pill">محاولات خاطئة: ${w}</div></div>`;
+}
+function home(){
+  S.lvl=-1;
+  app.innerHTML=`<div class="panel hero"><div style="font-size:3rem">☁️</div><h1>لعبة اللامات عند ورش</h1>
+  <p>من باب اللامات في متن الشاطبية<br>أربع مراحل: صنّفي البطاقات في الخانة الصحيحة.</p>
+  <p style="color:#52708f;font-size:.95rem">اضغطي على البطاقة ثم على الخانة، أو اسحبيها إليها.</p>
+  <input id="nm" placeholder="اكتبي اسمك (اختياري)" value="${S.name.replace(/"/g,'')}" maxlength="30"><br>
+  <button class="btn" id="go">ابدئي اللعب</button></div>`;
+  $("#go").onclick=()=>{S.name=$("#nm").value.trim();S.wrong=LEVELS.map(()=>0);S.placed={};S.order={};startLevel(0)};
+}
+function startLevel(i){S.lvl=i;S.order[i]=S.order[i]||shuffle(LEVELS[i].cards.map(c=>c.id));sel=null;fb=null;render();snap()}
+function render(){
+  if(S.lvl<0)return home();
+  if(S.lvl>=LEVELS.length)return finish();
+  const L=LEVELS[S.lvl],byId=Object.fromEntries(L.cards.map(c=>[c.id,c]));
+  const slots=L.slots.map(s=>{
+    const mine=L.cards.filter(c=>S.placed[c.id]===s.id).map(c=>`<div class="card ok">${c.x}</div>`).join("");
+    return `<div class="slot" data-slot="${s.id}" tabindex="0" role="button"><h3>${s.t}</h3><div class="sub">${s.s}</div><div class="placed">${mine}</div></div>`}).join("");
+  const pool=S.order[S.lvl].filter(id=>!S.placed[id]).map(id=>`<button class="card ${sel===id?'sel':''}" draggable="true" data-card="${id}">${byId[id].x}</button>`).join("");
+  const fin=done(S.lvl);
+  const w=S.wrong[S.lvl];
+  app.innerHTML=header()+`<div class="panel verse qf"><small>${L.title} — البيت ${L.num}</small>${L.verse}</div>
+  <p class="hint">${L.hint}</p><div class="slots">${slots}</div>
+  ${fin?`<div class="panel center"><div class="stars">${starStr(stars(w))}</div><p>أحسنتِ! أنهيتِ المرحلة بـ ${w} محاولة خاطئة.</p><button class="btn next" id="nx">${S.lvl===LEVELS.length-1?"عرض النتيجة":"المرحلة التالية ←"}</button></div>`:`<div class="pool" id="pool">${pool}</div>`}
+  <div class="fb ${fb?fb.k:''}" id="fb" aria-live="polite">${fb?fb.t:""}</div>`;
+  if(fin){$("#nx").onclick=()=>{S.lvl+1<LEVELS.length?startLevel(S.lvl+1):(S.lvl++,render(),snap())};return}
+  app.querySelectorAll("[data-card]").forEach(b=>{
+    b.onclick=e=>{e.stopPropagation();sel=sel===b.dataset.card?null:b.dataset.card;render()};
+    b.ondragstart=e=>{e.dataTransfer.setData("text/plain",b.dataset.card);sel=b.dataset.card};
+  });
+  app.querySelectorAll("[data-slot]").forEach(z=>{
+    const go=()=>{if(sel)place(sel,z.dataset.slot);else{fb={k:"bad",t:"اختاري بطاقة أولًا."};render()}};
+    z.onclick=go;z.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};
+    z.ondragover=e=>{e.preventDefault();z.classList.add("hot")};
+    z.ondragleave=()=>z.classList.remove("hot");
+    z.ondrop=e=>{e.preventDefault();place(e.dataTransfer.getData("text/plain")||sel,z.dataset.slot)};
+  });
+}
+function place(cid,sid){
+  const L=LEVELS[S.lvl],c=L.cards.find(x=>x.id===cid);if(!c)return;
+  if(c.ans===sid){S.placed[cid]=sid;sel=null;fb={k:"ok",t:"✅ صحيح! "+c.why};good();render();snap();const z=app.querySelector(`[data-slot="${sid}"]`);if(z){const r=z.getBoundingClientRect();confetti(r.left+r.width/2,r.top+Math.min(r.height/2,120))}}
+  else{S.wrong[S.lvl]++;badS();fb={k:"bad",t:"❌ ليست هذه الخانة، راجعي البيت وحاولي مرة أخرى."};
+    render();const el=app.querySelector(`[data-card="${cid}"]`);if(el){el.classList.add("shake")}snap()}
+}
+function finish(){
+  const tot=S.wrong.reduce((a,b)=>a+b,0),st=Math.round(S.wrong.reduce((a,w)=>a+stars(w),0)/LEVELS.length);
+  const rows=LEVELS.map((l,i)=>`<div class="res"><span>${l.title}</span><span style="color:#f2b01e;letter-spacing:2px">${starStr(stars(S.wrong[i]))}</span></div>`).join("");
+  app.innerHTML=`<div class="panel hero"><div style="font-size:3rem">🏆</div><h1>${S.name?"برافو يا "+S.name+"!":"برافو!"}</h1>
+  <div class="stars">${starStr(Math.max(1,st))}</div><p>أنهيتِ المراحل الأربع بـ ${tot} محاولة خاطئة.</p>
+  <div style="max-width:560px;margin:10px auto 18px">${rows}</div>
+  <button class="btn" id="again">العبي مرة أخرى</button></div>`;
+  $("#again").onclick=()=>{S.wrong=LEVELS.map(()=>0);S.placed={};S.order={};startLevel(0)};
+}
+document.addEventListener("click",e=>{if(S.lvl>=0&&S.lvl<LEVELS.length&&sel&&!e.target.closest("[data-card],[data-slot]")){sel=null;render()}});
+// ===== كونفيتي =====
+const cv=$("#cf"),cx=cv.getContext("2d");let parts=[],raf=0;
+function sizeCv(){cv.width=innerWidth;cv.height=innerHeight}sizeCv();addEventListener("resize",sizeCv);
+function confetti(x,y,n){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cols=["#1f6fd1","#f2b01e","#e5546b","#27ae60","#8e5bd6","#ff8a3d","#2bb7d6"];
+  for(let i=0;i<(n||70);i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*8;
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,g:.22,w:6+Math.random()*6,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],life:70+Math.random()*40})}
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life>0&&p.y<cv.height+20);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.985;p.r+=p.vr;p.life--;
+    cx.save();cx.globalAlpha=Math.min(1,p.life/30);cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});
+  raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height);
+}
+// ===== وضع التعديل =====
+const esc=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function saveLv(){try{localStorage.setItem(LSK,JSON.stringify(LEVELS))}catch(e){}}
+let resetArm=false,copyMsg="";
+function editor(){
+  editing=true;sel=null;const y=scrollY;
+  const lv=LEVELS.map((L,li)=>`<div class="ed"><h3>المرحلة ${li+1}</h3>
+   <label>عنوان المرحلة</label><input data-l="${li}" data-f="title" value="${esc(L.title)}">
+   <label>رقم البيت</label><input data-l="${li}" data-f="num" value="${esc(L.num)}">
+   <label>نص البيت</label><textarea data-l="${li}" data-f="verse">${esc(L.verse)}</textarea>
+   <label>التلميح الظاهر للطالبة</label><input data-l="${li}" data-f="hint" value="${esc(L.hint)}">
+   <label>الخانات (العنوان — الوصف)</label>
+   ${L.slots.map((s,si)=>`<div class="srow"><input data-l="${li}" data-s="${si}" data-f="st" value="${esc(s.t)}"><input data-l="${li}" data-s="${si}" data-f="ss" value="${esc(s.s)}"></div>`).join("")}
+   <label>البطاقات (الكلمة — الخانة الصحيحة — سبب الإجابة)</label>
+   ${L.cards.map((c,ci)=>`<div class="crow"><input class="q" data-l="${li}" data-c="${ci}" data-f="cx" value="${esc(c.x)}"><select data-l="${li}" data-c="${ci}" data-f="cans">${L.slots.map(s=>`<option value="${s.id}" ${s.id===c.ans?"selected":""}>${esc(s.t)}</option>`).join("")}</select><input data-l="${li}" data-c="${ci}" data-f="cwhy" value="${esc(c.why)}"><button class="xbtn" data-del="${li}:${ci}" title="حذف">🗑</button></div>`).join("")}
+   <button class="btn alt" data-add="${li}" style="margin-top:6px;padding:7px 16px;font-size:.95rem">+ بطاقة جديدة</button></div>`).join("");
+  app.innerHTML=`<div class="panel"><h2 style="margin:0 0 6px;color:var(--blue)">✏️ وضع التعديل</h2>
+   <p style="margin:0;line-height:1.8">عدّلي أي نص أو إجابة، والتغييرات تُحفظ تلقائيًا على هذا الجهاز. اضغطي «حفظ والعودة» لتجربة اللعبة.</p>
+   <p style="margin:6px 0 0;color:#8a5a00;background:#fff6dd;border-radius:10px;padding:8px 10px;line-height:1.7">التعديل يظهر على جهازك أنتِ فقط. ولتعميمه على الطالبات اضغطي «نسخ البيانات» وابعتيها لي لأحدّث النسخة المشتركة.</p></div>${lv}
+   <div class="panel"><div class="bar"><button class="btn" id="edDone">حفظ والعودة</button><button class="btn alt" id="edCopy">نسخ البيانات</button><button class="btn alt" id="edReset">${resetArm?"متأكدة؟ اضغطي مرة أخرى":"استرجاع الأصل"}</button></div>
+   <div id="edMsg" style="margin-top:8px;color:#3c5a7a">${esc(copyMsg)}</div><textarea id="edTa" style="display:none;width:100%;margin-top:8px;min-height:120px;direction:ltr"></textarea></div>`;
+  scrollTo(0,y);
+}
+app.addEventListener("input",e=>{
+  if(!editing)return;const t=e.target,f=t.dataset.f;if(!f)return;const L=LEVELS[+t.dataset.l];if(!L)return;
+  if(f==="title"||f==="num"||f==="verse"||f==="hint")L[f]=t.value;
+  else if(f==="st")L.slots[+t.dataset.s].t=t.value;
+  else if(f==="ss")L.slots[+t.dataset.s].s=t.value;
+  else if(f==="cx")L.cards[+t.dataset.c].x=t.value;
+  else if(f==="cans")L.cards[+t.dataset.c].ans=t.value;
+  else if(f==="cwhy")L.cards[+t.dataset.c].why=t.value;
+  saveLv();
+});
+app.addEventListener("click",e=>{
+  if(!editing)return;const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.add!=null){const L=LEVELS[+b.dataset.add];L.cards.push({id:"n"+Date.now().toString(36),x:"كلمة جديدة",ans:L.slots[0].id,why:""});saveLv();editor()}
+  else if(b.dataset.del!=null){const [li,ci]=b.dataset.del.split(":").map(Number),L=LEVELS[li];if(L.cards.length>1){L.cards.splice(ci,1);saveLv();editor()}else{$("#edMsg").textContent="لازم تبقى بطاقة واحدة على الأقل في كل مرحلة."}}
+  else if(b.id==="edDone"){LEVELS.forEach(L=>{L.cards=L.cards.filter(c=>c.x.trim());if(!L.cards.length)L.cards.push({id:"n"+Date.now().toString(36),x:"كلمة",ans:L.slots[0].id,why:""})});saveLv();editing=false;resetArm=false;copyMsg="";S.placed={};S.order={};S.wrong=LEVELS.map(()=>0);home();snap()}
+  else if(b.id==="edCopy"){const txt=JSON.stringify(LEVELS);const ta=$("#edTa");ta.value=txt;ta.style.display="block";ta.select();
+    let ok=false;try{navigator.clipboard.writeText(txt).then(()=>{copyMsg="تم النسخ ✅";$("#edMsg").textContent=copyMsg},()=>{$("#edMsg").textContent="انسخي النص الظاهر بالأسفل يدويًا."});ok=true}catch(er){}
+    $("#edMsg").textContent=ok?"جارٍ النسخ… ولو ما اتنسخش انسخي النص الظاهر بالأسفل.":"انسخي النص الظاهر بالأسفل يدويًا."}
+  else if(b.id==="edReset"){if(!resetArm){resetArm=true;b.textContent="متأكدة؟ اضغطي مرة أخرى"}else{resetArm=false;const d=JSON.parse(DEFAULT);LEVELS.length=0;d.forEach(l=>LEVELS.push(l));try{localStorage.removeItem(LSK)}catch(er){}copyMsg="رجعت البيانات الأصلية.";editor()}}
+});
+$("#editBtn").onclick=()=>{if(editing){return}editor()};
+home();
+try{window.claude?.hot?.ready?.(d=>{try{if(d&&typeof d.lvl==="number"&&d.wrong&&d.wrong.length===LEVELS.length&&d.order&&d.lvl>=0){S=d;render()}}catch(e){}})}catch(e){}
+</script>
+</body>
+</html>
