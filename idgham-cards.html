@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حروف قربت مخارجها</title>
+<style>
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;margin:0;background:#f4f4f8;color:#222}
+h1{font-size:20px;color:#2b4a8b;margin:12px 16px 4px}
+.hint{margin:0 16px 8px;font-size:14px;color:#555}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 16px}
+.bar button{font:inherit;border:1px solid #888;background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer}
+.bar button.sel{background:#2b4a8b;color:#fff;border-color:#2b4a8b}
+#edbar{background:#fff3cd;border:1px solid #e0b800;border-radius:8px;padding:6px 10px;margin:8px 16px}
+#score{font-weight:bold;color:#2b4a8b;margin-inline-start:12px}
+.wrap{overflow:auto;max-height:78vh;margin:8px;padding-bottom:8px}
+table{border-collapse:separate;border-spacing:3px;table-layout:fixed}
+th,td{text-align:center;padding:0;font-size:14px}
+th.rd{font-weight:bold;font-size:17px;height:48px;border:1px solid #aaa;border-radius:6px;position:sticky;top:0;z-index:3}
+th.ex{width:150px;background:#e6e3f6;font-weight:800;font-size:21px;line-height:1.35;padding:6px 4px;border-radius:6px;position:sticky;right:0;z-index:2;color:#1d1d3a}
+th.top{position:sticky;top:0;z-index:3;background:#f4f4f8}
+th.corner{background:#f4f4f8;position:sticky;top:0;right:0;z-index:4}
+@media(max-width:600px){th.ex{width:108px;font-size:17px}}
+.x{color:#d12b2b;cursor:pointer;margin-inline-start:4px}
+td.d{padding:3px;vertical-align:middle}
+.cc{display:flex;gap:3px;height:80px}
+.card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;
+ border-radius:8px;font-weight:700;background:#fff;border:2px dashed #888;color:#888;font-size:17px;min-width:0}
+.nm{font-size:15px;font-weight:800;color:#222;margin-bottom:3px}
+.card.f{animation:fl .35s}
+@keyframes fl{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
+.card.a1{background:#e3f6e8;border:2px solid #1a7f37;color:#1a7f37}
+.card.a2{background:#fde6e6;border:2px solid #d12b2b;color:#d12b2b}
+.card.a3{background:#e6edfd;border:2px solid #1c4fd0;color:#1c4fd0}
+.card.na{cursor:default;border:none;background:rgba(255,255,255,.45);color:#999}
+.tool{font-size:12px;cursor:pointer;color:#333;border:1px solid #666;border-radius:4px;background:#fff;padding:0 6px;display:inline-block;margin-top:2px}
+td.res{width:120px;font-weight:bold;font-size:15px;line-height:1.4;background:#fff;border-radius:8px;padding:4px}
+td.res.ok{background:#d6f5de;color:#1a7f37}
+td.res.no{background:#fbd9d9;color:#d12b2b}
+.box{margin:8px 16px 12px;border:2px solid #2b4a8b;background:#fff;padding:12px 18px;line-height:2.1;font-size:20px;font-weight:600;color:#111;max-width:1000px;border-radius:8px}
+@media(max-width:600px){.box{font-size:17px;padding:10px 12px}}
+</style>
+</head>
+<body>
+<h1>حروف قربت مخارجها</h1>
+<p class="hint">اضغطي على المربع ليقلب ويظهر (إظهار ← إدغام ← خلف) وكرري الضغط لتغيير الاختيار. عند إكمال السطر لكل القراء تظهر النتيجة في آخره.</p>
+<div class="bar" id="stages">
+  <button onclick="go(0)">المرحلة الأولى</button>
+  <button onclick="go(1)">المرحلة الثانية</button>
+  <button onclick="go(2)">المرحلة الثالثة</button>
+  <button onclick="resetStage()">إعادة المرحلة</button>
+  <button id="edbtn" onclick="toggleEdit()" style="display:none">وضع المعلمة</button>
+  <span id="score"></span>
+</div>
+<div id="edbar" style="display:none">
+  <b>وضع المعلمة:</b> اضغطي على أي مربع لتحديد الإجابة الصحيحة (؟ = بدون إجابة، ولا يدخل في التصحيح). اضغطي على اسم الراوي لتغييره.
+  <div class="bar" style="margin:6px 0 0">
+    <button onclick="addReader()">+ إضافة راوي</button>
+    <button onclick="download()">تنزيل النسخة المعدلة</button>
+    <button onclick="clearSaved()">مسح التعديلات المحفوظة في المتصفح</button>
+  </div>
+</div>
+<div class="box" id="box"></div>
+<div class="wrap"><table id="t"></table></div>
+<script type="application/json" id="data">{"rows": [{"n": "نافع", "c": 0, "d": [[{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": "قالون", "v": 1}, {"l": "ورش", "v": 2}], [{"l": "قالون", "v": 1}, {"l": "ورش", "v": 3}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": "قالون", "v": 3}, {"l": "ورش", "v": 1}], [{"l": "قالون", "v": 3}, {"l": "ورش", "v": 1}]], "id": "r0_1o8v"}, {"n": "أبو جعفر", "c": 1, "d": [[{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": null, "v": 1}], [{"l": null, "v": 1}]], "id": "r1_4he4"}, {"n": "أبو عمرو", "c": 2, "d": [[{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": "دوري", "v": 3}, {"l": "سوسي", "v": 2}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}]], "id": "r2_6twg"}, {"n": "يعقوب", "c": 3, "d": [[{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": "رويس", "v": 1}, {"l": "روح", "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}]], "id": "r3_xilu"}, {"n": "حمزة", "c": 4, "d": [[{"l": "خلف", "v": 1}, {"l": "خلاد", "v": 2}], [{"l": "خلف", "v": 1}, {"l": "خلاد", "v": 3}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": "خلف", "v": 1}, {"l": "خلاد", "v": 3}], [{"l": null, "v": 2}]], "id": "r4_0jp9"}, {"n": "خلف 10", "c": 5, "d": [[{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 1}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 1}], [{"l": null, "v": 2}], [{"l": null, "v": 2}], [{"l": null, "v": 1}], [{"l": null, "v": 2}]], "id": "r5_zlx5"}], "box": ["١٠ - الإدغام الصغير", "٣٨ - وأظهر إذ مع قد وتاء مؤنث ... ألا حز / وعند التاء للتاء فصلا", "٣٩ - وهل بل فتى / هل مع ترى / نبذت وكافغفر لي يرد صاد حولا", "٤٠ - أخذت طل / أورثتم جمى فذ / لبثت عن ... بهما / وادغم مع غدت أب / إذ اعكسن حلا", "٤١ - وياسين نون ادغم فذا خط / وسين ... / يلهث اظهر أذ / وفي اركب فنا ألا"]}</script>
+<script>
+const H=["ب جزم * ف","يتب فأولئك","عذت","نبذتها","اورثتم","ر مجزومة * ل","يس والقران","ن والقلم","ص ذكر","يرد ثواب","لبثت لبثتم","طسم","اتخذتم اتخذت","اركب معنا","يلهث ذلك"];
+const OPT=["؟","اظهار","ادغام","خلف"];
+const PAL=["#f9cfcf","#fbf0a8","#c9e2f1","#cfe9c0","#fbdcb8","#e0cdf0"];
+const col=i=>PAL[Math.floor(i/2)%PAL.length];
+const STAGES=[[0,4],[5,9],[10,14]];
+const EDIT=/[?&]edit/.test(location.search);
+let DATA;
+try{DATA=JSON.parse(document.getElementById("data").textContent)}catch(e){DATA={rows:[],box:[]}}
+if(EDIT){try{const s=localStorage.getItem("idg_data3");if(s)DATA=JSON.parse(s)}catch(e){}}
+DATA.rows.forEach((r,i)=>{r.id=r.id||("r"+i+"_"+Math.random().toString(36).slice(2,6));r.d.forEach(c=>{if(c.length==1)c[0].l=null})});
+let st=0,editing=false;const S={};
+const t=document.getElementById("t");
+function save(){if(!EDIT)return;try{localStorage.setItem("idg_data3",JSON.stringify(DATA))}catch(e){}}
+function build(){
+ const [a,b]=STAGES[st];
+ t.style.minWidth=(170+DATA.rows.length*135+(editing?0:120))+"px";t.style.width="100%";
+ let h="<tr><th class='corner'></th>";
+ DATA.rows.forEach((r,i)=>{
+  h+=`<th class=rd style="background:${col(i)};${editing?"cursor:pointer":""}" ${editing?`onclick="rename('${r.id}')"`:""}>${r.n}${editing?`<span class=x onclick="event.stopPropagation();del('${r.id}')">✕</span>`:""}</th>`;
+ });
+ if(!editing)h+="<th class=top></th>";
+ h+="</tr>";
+ for(let c=a;c<=b;c++){
+  h+=`<tr><th class=ex>${H[c]}</th>`;
+  DATA.rows.forEach((r,i)=>{
+   h+=`<td class=d style="background:${col(i)};border-radius:8px"><div class=cc>`;
+   r.d[c].forEach((x,k)=>{
+    const na=!editing&&x.v===0;
+    const v=editing?x.v:(na?0:(S[`${r.id}-${c}-${k}`]||0));
+    const nm=x.l?`<div class=nm ${editing?`onclick="event.stopPropagation();relabel('${r.id}',${c},${k})"`:""}>${x.l}</div>`:"";
+    h+=`<div class="card ${na?"na":"a"+v}" ${na?"":`onclick="flip(this,'${r.id}',${c},${k})"`}>${nm}<div class=ans>${na?"—":OPT[v]}</div></div>`;
+   });
+   h+="</div>";
+   if(editing)h+=`<span class=tool onclick="split('${r.id}',${c})">${r.d[c].length>1?"دمج":"تقسيم لراويين"}</span>`;
+   h+="</td>";
+  });
+  if(!editing)h+=`<td class=res id=res${c}>—</td>`;
+  h+="</tr>";
+ }
+ t.innerHTML=h;
+ if(!editing)for(let c=a;c<=b;c++)check(c);
+ document.querySelectorAll("#stages button").forEach((x,i)=>{if(i<3)x.classList.toggle("sel",i==st)});
+ document.getElementById("box").innerHTML=DATA.box.join("<br>");
+ document.getElementById("score").style.display=editing?"none":"";
+}
+const rowOf=id=>DATA.rows.find(r=>r.id==id);
+function flip(el,id,c,k){
+ const key=`${id}-${c}-${k}`;let v;
+ if(editing){const x=rowOf(id).d[c][k];x.v=(x.v+1)%4;v=x.v;save()}
+ else{v=((S[key]||0)+1)%4;S[key]=v}
+ el.className="card f a"+v;el.querySelector(".ans").textContent=OPT[v];
+ setTimeout(()=>el.classList.remove("f"),400);
+ if(!editing)check(c,true);
+}
+function confetti(el){
+ const r=el.getBoundingClientRect(),x0=r.left+r.width/2,y0=r.top+r.height/2;
+ const cv=document.createElement("canvas");
+ cv.width=innerWidth;cv.height=innerHeight;
+ cv.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:9999";
+ document.body.appendChild(cv);
+ const g=cv.getContext("2d"),cols=["#e63946","#f4a261","#ffd166","#06d6a0","#118ab2","#9b5de5","#f15bb5"];
+ const ps=Array.from({length:140},()=>{const a=-Math.PI/2+(Math.random()-.5)*2.4,sp=6+Math.random()*10;
+  return{x:x0,y:y0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,w:6+Math.random()*7,h:4+Math.random()*5,
+   rot:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)]}});
+ const t0=performance.now();
+ (function step(now){
+  const el=now-t0;g.clearRect(0,0,cv.width,cv.height);
+  ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+   g.save();g.globalAlpha=Math.max(0,1-el/2600);g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()});
+  if(el<2600)requestAnimationFrame(step);else cv.remove();
+ })(t0);
+}
+function wrongTxt(n){return n==1?"إجابة واحدة غلط":n==2?"إجابتين غلط":n<=10?n+" إجابات غلط":n+" إجابة غلط"}
+const OKSET={};
+function check(c,fire){
+ let done=true,wrong=0,n=0;
+ DATA.rows.forEach(r=>r.d[c].forEach((x,k)=>{
+  if(!x.v)return;n++;const v=S[`${r.id}-${c}-${k}`]||0;
+  if(!v)done=false;else if(v!==x.v)wrong++}));
+ const el=document.getElementById("res"+c);
+ if(el){const f=n&&done;
+  el.className="res"+(f?(wrong?" no":" ok"):"");
+  el.textContent=f?(wrong?"✖ عندك "+wrongTxt(wrong):"✔ كله صح"):"—";
+  const ok=!!(f&&!wrong);
+  if(fire&&ok&&!OKSET[c])confetti(el);
+  OKSET[c]=ok}
+ score();
+}
+function score(){
+ const [a,b]=STAGES[st];let n=0;
+ for(let c=a;c<=b;c++){const e=document.getElementById("res"+c);if(e&&e.classList.contains("ok"))n++}
+ document.getElementById("score").textContent=`الأسطر الصحيحة: ${n} من ${b-a+1}`;
+}
+function go(i){st=i;build()}
+function resetStage(){
+ const [a,b]=STAGES[st];
+ Object.keys(S).forEach(k=>{const c=+k.split("-")[1];if(c>=a&&c<=b)delete S[k]});
+ for(let c=a;c<=b;c++)delete OKSET[c];
+ build();
+}
+function toggleEdit(){
+ editing=!editing;
+ document.getElementById("edbar").style.display=editing?"":"none";
+ document.getElementById("edbtn").classList.toggle("sel",editing);
+ build();
+}
+function addReader(){
+ const n=prompt("اسم الراوي الجديد:");if(!n)return;
+ DATA.rows.push({id:"r"+Date.now(),n:n.trim(),c:0,d:Array.from({length:15},()=>[{l:null,v:0}])});
+ save();build();
+}
+function del(id){const r=rowOf(id);if(confirm("حذف الراوي "+r.n+"؟")){DATA.rows=DATA.rows.filter(x=>x.id!=id);save();build()}}
+function rename(id){const r=rowOf(id),n=prompt("اسم الراوي:",r.n);if(n){r.n=n.trim();save();build()}}
+function relabel(id,c,k){const x=rowOf(id).d[c][k],n=prompt("الاسم:",x.l);if(n){x.l=n.trim();save();build()}}
+function split(id,c){
+ const r=rowOf(id);
+ if(r.d[c].length>1){r.d[c]=[{l:null,v:r.d[c][0].v}]}
+ else{
+  const a=prompt("اسم الراوي الأول (مثال: قالون):"),b=a&&prompt("اسم الراوي الثاني (مثال: ورش):");
+  if(!a||!b)return;
+  r.d[c]=[{l:a.trim(),v:r.d[c][0].v},{l:b.trim(),v:0}];
+ }
+ save();build();
+}
+function download(){
+ const cl=document.documentElement.cloneNode(true);
+ cl.querySelector("#t").innerHTML="";
+ cl.querySelector("#data").textContent=JSON.stringify(DATA);
+ const blob=new Blob(["<!DOCTYPE html>\n"+cl.outerHTML],{type:"text/html"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="idgham_cards.html";a.click();
+}
+function clearSaved(){if(confirm("مسح التعديلات المحفوظة والرجوع للنسخة الأصلية؟")){localStorage.removeItem("idg_data3");location.reload()}}
+if(EDIT)document.getElementById("edbtn").style.display="";
+build();
+</script>
+</body>
+</html>
